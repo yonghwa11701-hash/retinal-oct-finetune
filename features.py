@@ -21,6 +21,13 @@ PROMPTS = ["choroidal neovascularization", "diabetic macular edema", "drusen", "
 
 
 def stratified_sample(y, n, seed):
+    """Sorted indices of a class-stratified random sample of about n items (without replacement).
+
+    >>> y = np.array([0] * 50 + [1] * 30 + [2] * 15 + [3] * 5)
+    >>> np.bincount(y[stratified_sample(y, 20, 0)]).tolist()
+    [10, 6, 3, 1]
+    """
+    assert 0 < n <= len(y), "n must be between 1 and len(y)"
     rng = np.random.default_rng(seed)
     idx = []
     for k in range(4):
@@ -66,6 +73,7 @@ def main():
     Xte, yte = d["test_images"], d["test_labels"].ravel().astype(int)
     print("sampled", len(ytr), len(yva), len(yte), np.bincount(ytr), flush=True)
 
+    R.mkdir(exist_ok=True)
     rows, encs = [], encoders(device)
     for name, enc in encs.items():
         t0 = time.time()

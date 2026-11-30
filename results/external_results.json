@@ -1,0 +1,320 @@
+{
+  "n_included": 1462,
+  "class_counts": [
+    717,
+    147,
+    266,
+    332
+  ],
+  "n_patients": 560,
+  "n_excluded": 602,
+  "models": {
+    "dinov2_vits14": {
+      "crop": {
+        "disease_auroc": 0.9963135728755731,
+        "disease_sensitivity": 0.9858407079646018,
+        "disease_specificity": 0.9548192771084337,
+        "macro_auroc": 0.9790026093064697,
+        "accuracy": 0.9069767441860465,
+        "macro_f1": 0.8833362609747568,
+        "CNV_sensitivity": 0.9874476987447699,
+        "DME_sensitivity": 0.8707482993197279,
+        "drusen_sensitivity": 0.650375939849624,
+        "normal_sensitivity": 0.9548192771084337,
+        "ci95": {
+          "disease_auroc": [
+            0.9934623623429722,
+            0.9985398372594317
+          ],
+          "disease_sensitivity": [
+            0.9772309240717885,
+            0.9930866056604503
+          ],
+          "disease_specificity": [
+            0.9309189196875475,
+            0.9762796114580236
+          ],
+          "macro_auroc": [
+            0.9713041526365019,
+            0.9854806778850094
+          ]
+        },
+        "confusion": [
+          [
+            708,
+            3,
+            5,
+            1
+          ],
+          [
+            18,
+            128,
+            0,
+            1
+          ],
+          [
+            75,
+            4,
+            173,
+            14
+          ],
+          [
+            1,
+            11,
+            3,
+            317
+          ]
+        ],
+        "excluded_called": {
+          "ERM": {
+            "CNV": 7,
+            "DME": 107,
+            "drusen": 8,
+            "normal": 33
+          },
+          "RAO": {
+            "CNV": 7,
+            "DME": 7,
+            "drusen": 0,
+            "normal": 8
+          },
+          "RVO": {
+            "CNV": 12,
+            "DME": 80,
+            "drusen": 1,
+            "normal": 8
+          },
+          "VID": {
+            "CNV": 8,
+            "DME": 67,
+            "drusen": 1,
+            "normal": 0
+          },
+          "AMD (MNV suspected)": {
+            "CNV": 225,
+            "DME": 0,
+            "drusen": 23,
+            "normal": 0
+          }
+        }
+      },
+      "pad": {
+        "disease_auroc": 0.953070689839002,
+        "disease_sensitivity": 0.9415929203539823,
+        "disease_specificity": 0.6686746987951807,
+        "macro_auroc": 0.9364198243267908,
+        "accuracy": 0.740766073871409,
+        "macro_f1": 0.6561071060443481,
+        "CNV_sensitivity": 0.900976290097629,
+        "DME_sensitivity": 0.782312925170068,
+        "drusen_sensitivity": 0.37593984962406013,
+        "normal_sensitivity": 0.6686746987951807,
+        "ci95": {
+          "disease_auroc": [
+            0.9406836678637626,
+            0.9640788265485639
+          ],
+          "disease_sensitivity": [
+            0.9240838843287297,
+            0.9568984064336162
+          ],
+          "disease_specificity": [
+            0.6074031007751938,
+            0.7244589941239654
+          ],
+          "macro_auroc": [
+            0.9242251476788884,
+            0.9481118830905461
+          ]
+        },
+        "confusion": [
+          [
+            646,
+            61,
+            6,
+            4
+          ],
+          [
+            22,
+            115,
+            1,
+            9
+          ],
+          [
+            54,
+            59,
+            100,
+            53
+          ],
+          [
+            21,
+            86,
+            3,
+            222
+          ]
+        ]
+      },
+      "internal": {
+        "disease_auroc": 0.9997493333333334,
+        "macro_auroc": 0.9963893333333335,
+        "accuracy": 0.941
+      }
+    },
+    "resnet18": {
+      "crop": {
+        "disease_auroc": 0.9959084124107048,
+        "disease_sensitivity": 0.9814159292035398,
+        "disease_specificity": 0.963855421686747,
+        "macro_auroc": 0.980144168245421,
+        "accuracy": 0.9042407660738714,
+        "macro_f1": 0.8789686465728608,
+        "CNV_sensitivity": 0.9874476987447699,
+        "DME_sensitivity": 0.7959183673469388,
+        "drusen_sensitivity": 0.6654135338345865,
+        "normal_sensitivity": 0.963855421686747,
+        "ci95": {
+          "disease_auroc": [
+            0.9931823612423614,
+            0.998106654057534
+          ],
+          "disease_sensitivity": [
+            0.971903325130767,
+            0.9898742887004993
+          ],
+          "disease_specificity": [
+            0.9421761679878563,
+            0.9836076740965739
+          ],
+          "macro_auroc": [
+            0.9737956453633166,
+            0.9860706434551423
+          ]
+        },
+        "confusion": [
+          [
+            708,
+            4,
+            3,
+            2
+          ],
+          [
+            23,
+            117,
+            3,
+            4
+          ],
+          [
+            74,
+            0,
+            177,
+            15
+          ],
+          [
+            1,
+            5,
+            6,
+            320
+          ]
+        ],
+        "excluded_called": {
+          "ERM": {
+            "CNV": 8,
+            "DME": 75,
+            "drusen": 18,
+            "normal": 54
+          },
+          "RAO": {
+            "CNV": 10,
+            "DME": 2,
+            "drusen": 1,
+            "normal": 9
+          },
+          "RVO": {
+            "CNV": 25,
+            "DME": 60,
+            "drusen": 1,
+            "normal": 15
+          },
+          "VID": {
+            "CNV": 9,
+            "DME": 64,
+            "drusen": 2,
+            "normal": 1
+          },
+          "AMD (MNV suspected)": {
+            "CNV": 217,
+            "DME": 0,
+            "drusen": 31,
+            "normal": 0
+          }
+        }
+      },
+      "pad": {
+        "disease_auroc": 0.9499360272950208,
+        "disease_sensitivity": 0.9601769911504425,
+        "disease_specificity": 0.5060240963855421,
+        "macro_auroc": 0.9102643326344456,
+        "accuracy": 0.6956224350205198,
+        "macro_f1": 0.6019029210791387,
+        "CNV_sensitivity": 0.9511854951185496,
+        "DME_sensitivity": 0.6938775510204082,
+        "drusen_sensitivity": 0.24436090225563908,
+        "normal_sensitivity": 0.5060240963855421,
+        "ci95": {
+          "disease_auroc": [
+            0.9373696144368874,
+            0.9614858365888187
+          ],
+          "disease_sensitivity": [
+            0.946860359510091,
+            0.9721229869889988
+          ],
+          "disease_specificity": [
+            0.45178374655647385,
+            0.5627103635913925
+          ],
+          "macro_auroc": [
+            0.8952930023108437,
+            0.9247859860163066
+          ]
+        },
+        "confusion": [
+          [
+            682,
+            29,
+            3,
+            3
+          ],
+          [
+            38,
+            102,
+            0,
+            7
+          ],
+          [
+            150,
+            16,
+            65,
+            35
+          ],
+          [
+            118,
+            43,
+            3,
+            168
+          ]
+        ]
+      },
+      "internal": {
+        "disease_auroc": 0.999808,
+        "macro_auroc": 0.9943026666666666,
+        "accuracy": 0.919
+      }
+    }
+  },
+  "decision": {
+    "rule": "DINOv2, centre crop: lower 95% CI of disease-vs-normal AUROC >= 0.90",
+    "lower_ci": 0.9934623623429722,
+    "verdict": "generalises for disease vs normal"
+  }
+}

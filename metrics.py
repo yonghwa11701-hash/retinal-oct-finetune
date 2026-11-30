@@ -6,6 +6,19 @@ CLASSES = ["CNV", "DME", "drusen", "normal"]
 
 
 def full_metrics(y, p, B=2000, seed=42):
+    """Macro and per-class metrics for 4-class OCT predictions.
+
+    y: (n,) int labels in 0..3; p: (n, 4) class probabilities (rows sum to 1).
+
+    >>> import numpy as np
+    >>> y = np.repeat(np.arange(4), 5); p = np.eye(4)[y] * 0.96 + 0.01
+    >>> round(full_metrics(y, p, B=10)["macro_f1"], 3)
+    1.0
+    """
+    y, p = np.asarray(y), np.asarray(p)
+    assert y.ndim == 1 and p.shape == (len(y), 4), f"expected y (n,) and p (n, 4), got {y.shape} {p.shape}"
+    assert set(np.unique(y)) <= {0, 1, 2, 3}, "labels must be 0..3"
+    assert np.allclose(p.sum(1), 1, atol=1e-3), "rows of p must be probabilities"
     pred = p.argmax(1)
     rng = np.random.default_rng(seed)
     boots = []

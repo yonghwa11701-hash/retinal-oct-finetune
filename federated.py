@@ -21,6 +21,14 @@ ROUNDS, BS, LR = 10, 64, 3e-4
 
 
 def dirichlet_sites(y, n_sites, alpha, seed):
+    """Split image indices into n_sites with Dirichlet(alpha) label skew; every index used exactly once.
+
+    >>> sites = dirichlet_sites(np.repeat(np.arange(4), 10), 3, 0.5, 0)
+    >>> len(sites), sorted(np.concatenate(sites).tolist()) == list(range(40))
+    (3, True)
+    """
+    assert n_sites >= 1 and alpha > 0, "need n_sites >= 1 and alpha > 0"
+    assert set(np.unique(y)) <= {0, 1, 2, 3}, "labels must be 0..3"
     rng = np.random.default_rng(seed)
     sites = [[] for _ in range(n_sites)]
     for k in range(4):
@@ -32,10 +40,16 @@ def dirichlet_sites(y, n_sites, alpha, seed):
     return [np.array(sorted(s)) for s in sites]
 
 
-def train_steps(model, X, y, w, n_images, dev, rng, lr_fn, step0):
-    """Train on n_images drawn as successive shuffled epochs over (X, y). Returns steps taken."""
-    opt = torch.optim.AdamW(model.parameters(), lr=lr_fn(step0), weight_decay=0.05)
-    model.train(); seen, step = 0, step0
+def train_steps(model, X, y, w, n_images, dev, rng, lr_at):
+    """Train on n_images drawn as successive shuffled epochs over (X, y).
+
+    lr_at(j) gives the learning rate for local step j, so every arm can follow the same global schedule.
+    A fresh AdamW is created on each call (standard FedAvg: client optimiser state is not shared).
+    Returns the number of steps taken.
+    """
+    assert len(X) == len(y) > 0 and n_images > 0, "X and y must match and be non-empty"
+    opt = torch.optim.AdamW(model.parameters(), lr=lr_at(0), weight_decay=0.05)
+    model.train(); seen, j = 0, 0
     while seen < n_images:
         perm = rng.permutation(len(y))
         for i in range(0, len(y), BS):
@@ -43,18 +57,17 @@ def train_steps(model, X, y, w, n_images, dev, rng, lr_fn, step0):
                 break
             idx = np.sort(perm[i:i + BS])
             for g in opt.param_groups:
-                g["lr"] = lr_fn(step)
-            loss = F.cross_entropy(model(to_input(X[idx], dev, True, None)), torch.from_numpy(y[idx]).to(dev), weight=w)
+                g["lr"] = lr_at(j)
+            loss = F.cross_entropy(model(to_input(X[idx], dev, True)), torch.from_numpy(y[idx]).to(dev), weight=w)
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
-            seen += len(idx); step += 1
-    return step
+            seen += len(idx); j += 1
+    return j
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/octmnist_224.npz")
     a = ap.parse_args()
-    torch.manual_seed(42)
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     d = np.load(a.data)
     ytr_all, yva_all = d["train_labels"].ravel(), d["val_labels"].ravel()
@@ -70,28 +83,34 @@ def main():
     w = torch.tensor(cnt.sum() / (4 * cnt), dtype=torch.float32, device=dev)
     budget = ROUNDS * len(y)
     total_steps = math.ceil(budget / BS); warm = int(0.05 * total_steps)
-    lr_fn = lambda s: LR * ((s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * min(1, (s - warm) / (total_steps - warm)))))
+    lr_fn = lambda s: LR * ((s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * min(1, max(0, s - warm) / (total_steps - warm)))))
     val_auc = lambda m: roc_auc_score(yva, predict(m, Xva, dev), multi_class="ovr")
+    round_steps = math.ceil(len(y) / BS)  # one pooled epoch = one FedAvg round = one single-site block
     curves, probs, t0 = {}, {}, time.time()
+    R.mkdir(exist_ok=True)
 
     # 1. pooled
-    rng = np.random.default_rng(42); m = build("resnet18").to(dev); step = 0; curves["pooled"] = []
+    torch.manual_seed(42); rng = np.random.default_rng(42); m = build("resnet18").to(dev); curves["pooled"] = []
     for r in range(ROUNDS):
-        step = train_steps(m, X, y, w, len(y), dev, rng, lr_fn, step)
+        s0 = r * round_steps
+        train_steps(m, X, y, w, len(y), dev, rng, lambda j: lr_fn(s0 + j))
         curves["pooled"].append(val_auc(m)); print(f"pooled epoch {r+1}: val AUROC {curves['pooled'][-1]:.4f} ({(time.time()-t0)/60:.1f} min)", flush=True)
     probs["pooled"] = predict(m, Xte, dev)
 
     # 2. FedAvg
-    rng = np.random.default_rng(42); g = build("resnet18").to(dev); curves["fedavg"] = []
-    sizes = np.array([len(s) for s in sites]); step = 0
+    torch.manual_seed(42); rng = np.random.default_rng(42); g = build("resnet18").to(dev); curves["fedavg"] = []
+    sizes = np.array([len(s) for s in sites])
     for r in range(ROUNDS):
-        states, steps = [], []
+        # Each site's local epoch is stretched over this round's slice of the global schedule, so after
+        # 10 rounds every arm has followed the same warm-up and cosine decay to zero (fixed 30 Nov 2026;
+        # the first run advanced the schedule by a size-weighted average and ended at 0.73 x peak LR).
+        s0, states = r * round_steps, []
         for s, ix in enumerate(sites):
             local = copy.deepcopy(g)
-            steps.append(train_steps(local, X[ix], y[ix], w, len(ix), dev, rng, lr_fn, step))
-            states.append({k: v.detach().clone() for k, v in local.state_dict().items()})
+            k = round_steps / math.ceil(len(ix) / BS)
+            train_steps(local, X[ix], y[ix], w, len(ix), dev, rng, lambda j, s0=s0, k=k: lr_fn(s0 + j * k))
+            states.append({key: v.detach().clone() for key, v in local.state_dict().items()})
             del local
-        step = int(round(np.average(steps, weights=sizes)))
         avg = {}
         for k in states[0]:
             if states[0][k].is_floating_point():
@@ -104,9 +123,10 @@ def main():
 
     # 3. largest single site, same total image passes
     big = int(np.argmax(sizes)); ix = sites[big]
-    rng = np.random.default_rng(42); m = build("resnet18").to(dev); step = 0; curves["single_site"] = []
+    torch.manual_seed(42); rng = np.random.default_rng(42); m = build("resnet18").to(dev); curves["single_site"] = []
     for r in range(ROUNDS):
-        step = train_steps(m, X[ix], y[ix], w, len(y), dev, rng, lr_fn, step)
+        s0 = r * round_steps
+        train_steps(m, X[ix], y[ix], w, len(y), dev, rng, lambda j, s0=s0: lr_fn(s0 + j))
         curves["single_site"].append(val_auc(m)); print(f"single site {big+1} block {r+1}: val AUROC {curves['single_site'][-1]:.4f} ({(time.time()-t0)/60:.1f} min)", flush=True)
     probs["single_site"] = predict(m, Xte, dev)
 

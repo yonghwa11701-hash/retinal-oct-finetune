@@ -19,6 +19,8 @@ def macro_auc(y, p):
 
 
 def binary(y, p):
+    """Disease (any of CNV/DME/drusen) vs normal: AUROC, sensitivity, specificity at the arg-max decision."""
+    assert p.ndim == 2 and p.shape == (len(y), 4), "p must be (n, 4)"
     yd = (y != 3).astype(int)            # any disease = 1
     score = 1 - p[:, 3]
     pred = (p.argmax(1) != 3).astype(int)

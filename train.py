@@ -33,7 +33,7 @@ def build(name):
     raise ValueError(name)
 
 
-def to_input(x_uint8, device, train, gen):
+def to_input(x_uint8, device, train):
     """x_uint8: (B,H,W) uint8 numpy -> normalised (B,3,224,224) float tensor on device, with GPU-side augmentation."""
     x = torch.from_numpy(x_uint8).to(device).float().div_(255).unsqueeze(1)  # B,1,H,W
     if train:
@@ -65,7 +65,7 @@ def predict(model, X, device, bs=256):
     model.eval()
     out = []
     for i in range(0, len(X), bs):
-        out.append(F.softmax(model(to_input(X[i:i + bs], device, False, None)), 1).float().cpu())
+        out.append(F.softmax(model(to_input(X[i:i + bs], device, False)), 1).float().cpu())
     return torch.cat(out).numpy()
 
 
@@ -107,7 +107,7 @@ def main():
         perm = rng.permutation(len(ytr))
         for i in range(steps_per_epoch):
             idx = np.sort(perm[i * a.bs:(i + 1) * a.bs])
-            x = to_input(Xtr[idx], device, True, None)
+            x = to_input(Xtr[idx], device, True)
             y = torch.from_numpy(ytr[idx]).to(device)
             loss = F.cross_entropy(model(x), y, weight=w)
             opt.zero_grad(set_to_none=True)

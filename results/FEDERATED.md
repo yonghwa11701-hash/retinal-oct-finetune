@@ -16,7 +16,7 @@ Pre-specified in PROTOCOL_2.md (part B).
 | arm         |   macro_auroc | macro_auroc_ci95   |   accuracy |   macro_f1 |   disease_sensitivity |   disease_specificity |
 |:------------|--------------:|:-------------------|-----------:|-----------:|----------------------:|----------------------:|
 | pooled      |         0.990 | 0.985–0.994        |      0.884 |      0.883 |                 0.996 |                 0.968 |
-| fedavg      |         0.993 | 0.990–0.996        |      0.939 |      0.939 |                 0.997 |                 0.852 |
-| single_site |         0.991 | 0.987–0.994        |      0.901 |      0.900 |                 0.939 |                 1.000 |
+| fedavg      |         0.984 | 0.978–0.988        |      0.870 |      0.869 |                 0.939 |                 0.992 |
+| single_site |         0.984 | 0.978–0.989        |      0.892 |      0.891 |                 0.944 |                 1.000 |
 
-Pooled − FedAvg macro AUROC: -0.0037. Pre-specified reading: **FedAvg close to pooled (within 0.01)**.
+Pooled − FedAvg macro AUROC: +0.0057. Pre-specified reading: **FedAvg close to pooled (within 0.01)**.
