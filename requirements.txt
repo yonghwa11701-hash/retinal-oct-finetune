@@ -4,3 +4,6 @@ timm==1.0.31
 medmnist==3.0.2
 numpy==2.5.5
 scikit-learn==1.9.1
+open_clip_torch==4.2.2
+pandas==3.1.1
+tabulate==0.10.0

@@ -1,0 +1,34 @@
+ site    n  CNV  DME  drusen  normal
+    1 2626  513 1733     325      55
+    2  696  541    1     111      43
+    3 6804 5584  322     831      67
+    4 9873  232   39     324    9278
+pooled epoch 1: val AUROC 0.9887 (1.7 min)
+pooled epoch 2: val AUROC 0.9872 (3.4 min)
+pooled epoch 3: val AUROC 0.9955 (5.1 min)
+pooled epoch 4: val AUROC 0.9949 (6.8 min)
+pooled epoch 5: val AUROC 0.9948 (8.4 min)
+pooled epoch 6: val AUROC 0.9958 (10.1 min)ppooled epoch 7: val AUROC 0.9956 (11.8 min)ppooled epoch 8: val AUROC 0.9958 (13.5 min)ppooled epoch 9: val AUROC 0.9958 (15.2 min)ppooled epoch 10: val AUROC 0.9957 (16.8 min)ffedavg round 1: val AUROC 0.9715 (18.6 min)ffedavg round 2: val AUROC 0.9513 (20.2 min)ffedavg round 3: val AUROC 0.9693 (21.9 min)ffedavg round 4: val AUROC 0.9833 (23.6 min)ffedavg round 5: val AUROC 0.9798 (25.3 min)ffedavg round 6: val AUROC 0.9810 (27.0 min)ffedavg round 7: val AUROC 0.9859 (28.6 min)ffedavg round 8: val AUROC 0.9898 (30.3 min)ffedavg round 9: val AUROC 0.9880 (32.0 min)ffedavg round 10: val AUROC 0.9867 (33.7 min)ssingle site 4 block 1: val AUROC 0.9545 (35.4 min)ssingle site 4 block 2: val AUROC 0.9769 (37.0 min)ssingle site 4 block 3: val AUROC 0.9786 (38.7 min)ssingle site 4 block 4: val AUROC 0.9718 (40.4 min)ssingle site 4 block 5: val AUROC 0.9759 (42.1 min)ssingle site 4 block 6: val AUROC 0.9816 (43.8 min)ssingle site 4 block 7: val AUROC 0.9836 (45.4 min)ssingle site 4 block 8: val AUROC 0.9848 (47.1 min)ssingle site 4 block 9: val AUROC 0.9869 (48.8 min)ssingle site 4 block 10: val AUROC 0.9857 (50.3 min)
+# Federated learning simulation (test set, n = 1,000)
+
+Pre-specified in PROTOCOL_2.md (part B).
+
+## Sites (label-skewed split of 20,000 training images)
+
+|   site |    n |   CNV |   DME |   drusen |   normal |
+|-------:|-----:|------:|------:|---------:|---------:|
+|      1 | 2626 |   513 |  1733 |      325 |       55 |
+|      2 |  696 |   541 |     1 |      111 |       43 |
+|      3 | 6804 |  5584 |   322 |      831 |       67 |
+|      4 | 9873 |   232 |    39 |      324 |     9278 |
+
+## Results
+
+| arm         |   macro_auroc | macro_auroc_ci95   |   accuracy |   macro_f1 |   disease_sensitivity |   disease_specificity |
+|:------------|--------------:|:-------------------|-----------:|-----------:|----------------------:|----------------------:|
+| pooled      |         0.990 | 0.985–0.994        |      0.884 |      0.883 |                 0.996 |                 0.968 |
+| fedavg      |         0.993 | 0.990–0.996        |      0.939 |      0.939 |                 0.997 |                 0.852 |
+| single_site |         0.991 | 0.987–0.994        |      0.901 |      0.900 |                 0.939 |                 1.000 |
+
+Pooled − FedAvg macro AUROC: -0.0037. Pre-specified reading: **FedAvg close to pooled (within 0.01)**.
+
