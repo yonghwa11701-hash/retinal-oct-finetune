@@ -1,0 +1,24 @@
+{
+  "model": "resnet18",
+  "selected_epoch": 2,
+  "val_log": [
+    {
+      "epoch": 1,
+      "val_macro_auroc": 0.995936691840425,
+      "val_acc": 0.96602658788774,
+      "minutes": 4.596661996841431
+    },
+    {
+      "epoch": 2,
+      "val_macro_auroc": 0.9972529775958305,
+      "val_acc": 0.9682422451994092,
+      "minutes": 9.167777864138285
+    }
+  ],
+  "lr": 0.0003,
+  "epochs": 2,
+  "batch_size": 64,
+  "seed": 42,
+  "torch": "2.15.0",
+  "device": "mps"
+}

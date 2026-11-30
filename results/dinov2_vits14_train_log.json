@@ -1,0 +1,24 @@
+{
+  "model": "dinov2_vits14",
+  "selected_epoch": 2,
+  "val_log": [
+    {
+      "epoch": 1,
+      "val_macro_auroc": 0.9944053126488708,
+      "val_acc": 0.960672082717873,
+      "minutes": 17.973227151234944
+    },
+    {
+      "epoch": 2,
+      "val_macro_auroc": 0.9968464332702889,
+      "val_acc": 0.9694423929098966,
+      "minutes": 35.04433310031891
+    }
+  ],
+  "lr": 5e-05,
+  "epochs": 2,
+  "batch_size": 64,
+  "seed": 42,
+  "torch": "2.15.0",
+  "device": "mps"
+}
